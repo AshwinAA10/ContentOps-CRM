@@ -1,0 +1,82 @@
+import { AssetService } from './asset.service';
+import { CreateAssetDto } from './dto/create-asset.dto';
+import { UpdateAssetDto } from './dto/update-asset.dto';
+export declare class AssetController {
+    private readonly assetService;
+    constructor(assetService: AssetService);
+    create(createAssetDto: CreateAssetDto): Promise<{
+        agencyId: string;
+        id: string;
+        isActive: boolean;
+        createdAt: Date;
+        updatedAt: Date;
+        deletedAt: Date | null;
+        name: string;
+        type: import("@prisma/client").$Enums.AssetType;
+        url: string;
+        dimensions: string | null;
+        duration: number | null;
+        fileSize: number | null;
+        ownerId: string;
+    }>;
+    findAll(): Promise<{
+        agencyId: string;
+        id: string;
+        isActive: boolean;
+        createdAt: Date;
+        updatedAt: Date;
+        deletedAt: Date | null;
+        name: string;
+        type: import("@prisma/client").$Enums.AssetType;
+        url: string;
+        dimensions: string | null;
+        duration: number | null;
+        fileSize: number | null;
+        ownerId: string;
+    }[]>;
+    findOne(id: string): Promise<{
+        agencyId: string;
+        id: string;
+        isActive: boolean;
+        createdAt: Date;
+        updatedAt: Date;
+        deletedAt: Date | null;
+        name: string;
+        type: import("@prisma/client").$Enums.AssetType;
+        url: string;
+        dimensions: string | null;
+        duration: number | null;
+        fileSize: number | null;
+        ownerId: string;
+    } | null>;
+    update(id: string, updateAssetDto: UpdateAssetDto): Promise<{
+        agencyId: string;
+        id: string;
+        isActive: boolean;
+        createdAt: Date;
+        updatedAt: Date;
+        deletedAt: Date | null;
+        name: string;
+        type: import("@prisma/client").$Enums.AssetType;
+        url: string;
+        dimensions: string | null;
+        duration: number | null;
+        fileSize: number | null;
+        ownerId: string;
+    }>;
+    remove(id: string): Promise<{
+        agencyId: string;
+        id: string;
+        isActive: boolean;
+        createdAt: Date;
+        updatedAt: Date;
+        deletedAt: Date | null;
+        name: string;
+        type: import("@prisma/client").$Enums.AssetType;
+        url: string;
+        dimensions: string | null;
+        duration: number | null;
+        fileSize: number | null;
+        ownerId: string;
+    }>;
+}

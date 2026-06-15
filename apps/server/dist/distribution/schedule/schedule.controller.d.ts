@@ -1,0 +1,87 @@
+import { ScheduleService } from './schedule.service';
+import { CreateScheduleDto } from './dto/create-schedule.dto';
+import { UpdateScheduleStatusDto } from './dto/update-schedule-status.dto';
+export declare class ScheduleController {
+    private readonly scheduleService;
+    constructor(scheduleService: ScheduleService);
+    create(createScheduleDto: CreateScheduleDto): Promise<{
+        id: string;
+        isActive: boolean;
+        createdAt: Date;
+        updatedAt: Date;
+        deletedAt: Date | null;
+        name: string;
+        assetId: string;
+        channelId: string;
+        startTime: Date;
+        endTime: Date | null;
+        timezone: string;
+        recurrence: string | null;
+        status: import("@prisma/client").$Enums.ScheduleStatus;
+        lastProcessedAt: Date | null;
+    }>;
+    findAll(): Promise<{
+        id: string;
+        isActive: boolean;
+        createdAt: Date;
+        updatedAt: Date;
+        deletedAt: Date | null;
+        name: string;
+        assetId: string;
+        channelId: string;
+        startTime: Date;
+        endTime: Date | null;
+        timezone: string;
+        recurrence: string | null;
+        status: import("@prisma/client").$Enums.ScheduleStatus;
+        lastProcessedAt: Date | null;
+    }[]>;
+    findOne(id: string): Promise<{
+        id: string;
+        isActive: boolean;
+        createdAt: Date;
+        updatedAt: Date;
+        deletedAt: Date | null;
+        name: string;
+        assetId: string;
+        channelId: string;
+        startTime: Date;
+        endTime: Date | null;
+        timezone: string;
+        recurrence: string | null;
+        status: import("@prisma/client").$Enums.ScheduleStatus;
+        lastProcessedAt: Date | null;
+    } | null>;
+    updateStatus(id: string, updateScheduleStatusDto: UpdateScheduleStatusDto): Promise<{
+        id: string;
+        isActive: boolean;
+        createdAt: Date;
+        updatedAt: Date;
+        deletedAt: Date | null;
+        name: string;
+        assetId: string;
+        channelId: string;
+        startTime: Date;
+        endTime: Date | null;
+        timezone: string;
+        recurrence: string | null;
+        status: import("@prisma/client").$Enums.ScheduleStatus;
+        lastProcessedAt: Date | null;
+    }>;
+    remove(id: string): Promise<{
+        id: string;
+        isActive: boolean;
+        createdAt: Date;
+        updatedAt: Date;
+        deletedAt: Date | null;
+        name: string;
+        assetId: string;
+        channelId: string;
+        startTime: Date;
+        endTime: Date | null;
+        timezone: string;
+        recurrence: string | null;
+        status: import("@prisma/client").$Enums.ScheduleStatus;
+        lastProcessedAt: Date | null;
+    }>;
+}

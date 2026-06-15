@@ -1,0 +1,170 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  CREATOR
+  EDITOR
+}
+
+enum AssetType {
+  IMAGE
+  VIDEO
+  DOCUMENT
+  AUDIO
+  HTML
+  JSON
+}
+
+enum ChannelType {
+  EMAIL
+  SOCIAL_MEDIA
+  SEARCH_ENGINE
+  DISPLAY_AD
+  SMS
+  PUSH_NOTIFICATION
+}
+
+enum ScheduleStatus {
+  PENDING
+  PROCESSING
+  PUBLISHED
+  FAILED
+}
+
+model Agency {
+  id            String   @id @default(uuid())
+  name          String   @unique
+  description   String?
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  deletedAt     DateTime?
+
+  users         User[]
+  assets        Asset[]
+  channels      Channel[]
+  connectedAccounts ConnectedAccount[]
+}
+
+model User {
+  id            String   @id @default(uuid())
+  email         String   @unique
+  password      String
+  firstName     String
+  lastName      String
+  role          Role     @default(EDITOR)
+  agencyId      String
+  agency        Agency   @relation(fields: [agencyId], references: [id])
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  deletedAt     DateTime?
+
+  assets        Asset[]
+  connectedAccounts ConnectedAccount[]
+}
+
+model Asset {
+  id            String   @id @default(uuid())
+  name          String
+  type          AssetType
+  url           String   @unique
+  fileSize      Int?     // in bytes
+  dimensions    String?  // e.g., "1920x1080" for images/videos
+  duration      Int?     // in seconds for audio/video
+  agencyId      String
+  agency        Agency   @relation(fields: [agencyId], references: [id])
+  ownerId       String
+  owner         User     @relation(fields: [ownerId], references: [id])
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  deletedAt     DateTime?
+
+  schedules     Schedule[]
+}
+
+model Channel {
+  id            String   @id @default(uuid())
+  name          String
+  type          ChannelType
+  agencyId      String
+  agency        Agency   @relation(fields: [agencyId], references: [id])
+  config        Json?    // Channel-specific configuration (API keys, settings, etc.)
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  deletedAt     DateTime?
+
+  schedules     Schedule[]
+  connectedAccounts ConnectedAccount[]
+}
+
+model ConnectedAccount {
+  id            String   @id @default(uuid())
+  userId        String
+  user          User     @relation(fields: [userId], references: [id])
+  agencyId      String
+  agency        Agency   @relation(fields: [agencyId], references: [id])
+  channelId     String
+  channel       Channel  @relation(fields: [channelId], references: [id])
+  provider      String   // e.g., 'google', 'meta', 'tiktok'
+  accessToken   String   // Encrypted
+  refreshToken  String   // Encrypted
+  tokenType     String?
+  expiresAt     DateTime?
+  scope         String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([userId, provider])
+  @@index([agencyId])
+  @@index([channelId])
+}
+
+model Schedule {
+  id            String   @id @default(uuid())
+  name          String
+  assetId       String
+  asset         Asset    @relation(fields: [assetId], references: [id])
+  channelId     String
+  channel       Channel  @relation(fields: [channelId], references: [id])
+  startTime     DateTime
+  endTime       DateTime?
+  timezone      String   @default("UTC")
+  recurrence    String?  // CRON expression or simple recurrence pattern (e.g., "0 9 * * *" for daily at 9 AM)
+  status        ScheduleStatus @default(PENDING)
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  deletedAt     DateTime?
+  lastProcessedAt DateTime?
+
+  analyticsSnapshots AnalyticsSnapshot[]
+
+  @@index([assetId])
+  @@index([channelId])
+  @@index([status])
+  @@index([isActive])
+}
+
+model AnalyticsSnapshot {
+  id            String   @id @default(uuid())
+  metricName    String   // e.g., "impressions", "clicks", "conversions", "revenue", "engagementRate"
+  metricValue   Float
+  scheduleId    String
+  schedule      Schedule @relation(fields: [scheduleId], references: [id])
+  recordedAt    DateTime @default(now())
+
+  @@index([scheduleId])
+  @@index([metricName])
+  @@index([recordedAt])
+  @@index([scheduleId, metricName])
+}

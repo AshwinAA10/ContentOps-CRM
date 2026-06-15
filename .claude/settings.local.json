@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(find . -type f -not -path \"./node_modules/*\" -not -path \"./\\\\.*\")",
+      "Bash(find . -type f \\\\\\( -name \"*.ts\" -o -name \"*.tsx\" \\\\\\) -not -path \"./node_modules/*\" -not -path \"./\\\\.*\")",
+      "Bash(xargs grep -l -E \"\\(Contact|Lead|Opportunity|Task\\)\")",
+      "Bash(find . -name \"*.md\" -not -path \"./node_modules/*\" -not -path \"./\\\\.*\")",
+      "Bash(docker-compose up *)",
+      "Bash(npx tsc *)",
+      "Bash(pnpm exec *)",
+      "Bash(pnpm install *)",
+      "Bash(xargs ls -lt)",
+      "Bash(find . -type f \\\\\\( -name \"*.ts\" -o -name \"*.tsx\" -o -name \"*.prisma\" -o -name \"*.md\" \\\\\\) -not -path \"./node_modules/*\" -not -path \"*/\\\\.*\")"
+    ]
+  }
+}
