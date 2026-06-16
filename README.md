@@ -63,37 +63,14 @@ See `.env.example` files in each service for required variables.
 ### Root Environment Variables (`.env.example`)
 ```env
 # PostgreSQL
-POSTGRES_USER=contentops
-POSTGRES_PASSWORD=contentops123
-POSTGRES_DB=contentops
-DATABASE_URL=postgresql://contentops:contentops123@localhost:5432/contentops?schema=public
+POSTGRES_USER=db_user
+POSTGRES_PASSWORD=db_password
+POSTGRES_DB=db_name
+DATABASE_URL=postgresql://username:password@localhost:5432/database_name
 
 # JWT
 JWT_SECRET=your-super-secret-jwt-key-change-in-production
 JWT_EXPIRES_IN=7d
-
-# Encryption (for token storage in integrations)
-ENCRYPTION_KEY=your_64_character_hex_key_here
-
-# Base URLs
-BASE_URL=http://localhost:3000
-FRONTEND_URL=http://localhost:5173
-
-# Redis (for BullMQ)
-REDIS_HOST=localhost
-REDIS_PORT=6379
-
-# Google OAuth
-GOOGLE_CLIENT_ID=your_google_client_id
-GOOGLE_CLIENT_SECRET=your_google_client_secret
-
-# Meta OAuth
-META_CLIENT_ID=your_meta_client_id
-META_CLIENT_SECRET=your_meta_client_secret
-
-# TikTok OAuth
-TIKTOK_CLIENT_KEY=your_tiktok_client_key
-TIKTOK_CLIENT_SECRET=your_tiktok_client_secret
 ```
 
 ### Client Environment Variables (`apps/client/.env.example`)
