@@ -16,9 +16,22 @@ export interface LoginResponse {
   };
 }
 
+export interface RegisterData {
+  email: string;
+  password: string;
+  firstName: string;
+  lastName: string;
+  role: 'ADMIN' | 'CREATOR' | 'EDITOR';
+  agencyId?: string;
+}
+
 export const authService = {
   login: async (credentials: LoginCredentials): Promise<LoginResponse> => {
     const { data } = await api.post<LoginResponse>('/auth/login', credentials);
+    return data;
+  },
+  register: async (userData: RegisterData): Promise<any> => {
+    const { data } = await api.post('/auth/register', userData);
     return data;
   },
 };

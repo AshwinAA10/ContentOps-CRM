@@ -17,16 +17,7 @@ export class AnalyticsController {
     return this.analyticsService.create(createAnalyticsSnapshotDto);
   }
 
-  @Get()
-  findAll() {
-    return this.analyticsService.findMany({});
-  }
-
-  @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.analyticsService.findUnique({ id });
-  }
-
+  // Static routes MUST come before :id to avoid NestJS routing :id matching 'summary'/'kpi'
   @Get('summary')
   @Roles(Role.ADMIN, Role.CREATOR, Role.EDITOR)
   async getSummary() {
@@ -37,5 +28,15 @@ export class AnalyticsController {
   @Roles(Role.ADMIN, Role.CREATOR, Role.EDITOR)
   async getKPIAggregation() {
     return this.analyticsService.getKPIAggregation();
+  }
+
+  @Get()
+  findAll() {
+    return this.analyticsService.findMany({});
+  }
+
+  @Get(':id')
+  findOne(@Param('id') id: string) {
+    return this.analyticsService.findUnique({ id });
   }
 }

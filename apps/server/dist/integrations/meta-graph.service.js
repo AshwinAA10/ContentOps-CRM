@@ -8,10 +8,10 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
-var _a;
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.MetaGraphService = void 0;
 const common_1 = require("@nestjs/common");
+const axios_1 = require("@nestjs/axios");
 const token_encryption_service_1 = require("./token-encryption.service");
 const prisma_service_1 = require("../prisma/prisma.service");
 let MetaGraphService = class MetaGraphService {
@@ -21,7 +21,6 @@ let MetaGraphService = class MetaGraphService {
         this.prisma = prisma;
         this.AUTH_URL = 'https://www.facebook.com/v18.0/dialog/oauth';
         this.TOKEN_URL = 'https://graph.facebook.com/v18.0/oauth/access_token';
-        this.DEBUG_TOKEN_URL = 'https://graph.facebook.com/v18.0/debug_token';
         this.SCOPES = [
             'pages_read_engagement',
             'pages_manage_posts',
@@ -45,7 +44,7 @@ let MetaGraphService = class MetaGraphService {
         try {
             parsedState = JSON.parse(state);
         }
-        catch (e) {
+        catch (_e) {
             throw new common_1.HttpException('Invalid state parameter', common_1.HttpStatus.BAD_REQUEST);
         }
         const { agencyId, userId } = parsedState;
@@ -59,28 +58,23 @@ let MetaGraphService = class MetaGraphService {
         });
         const { access_token, token_type, expires_in } = tokenResponse.data;
         const { iv: accessIv, encryptedData: accessEncrypted, tag: accessTag } = this.tokenEncryption.encrypt(access_token);
-        let connectedAccount = await this.prisma.connectedAccount.findFirst({
-            where: {
-                userId,
-                agencyId,
-                provider: 'meta',
-            },
+        const existingAccount = await this.prisma.connectedAccount.findFirst({
+            where: { userId, agencyId, provider: 'meta' },
         });
-        if (connectedAccount) {
-            connectedAccount = await this.prisma.connectedAccount.update({
-                where: { id: connectedAccount.id },
+        if (existingAccount) {
+            await this.prisma.connectedAccount.update({
+                where: { id: existingAccount.id },
                 data: {
                     accessToken: accessEncrypted,
                     accessTokenIv: accessIv,
                     accessTokenTag: accessTag,
-                    tokenType,
+                    tokenType: token_type,
                     expiresAt: new Date(Date.now() + expires_in * 1000),
-                    updatedAt: new Date(),
                 },
             });
         }
         else {
-            connectedAccount = await this.prisma.connectedAccount.create({
+            await this.prisma.connectedAccount.create({
                 data: {
                     userId,
                     agencyId,
@@ -88,7 +82,8 @@ let MetaGraphService = class MetaGraphService {
                     accessToken: accessEncrypted,
                     accessTokenIv: accessIv,
                     accessTokenTag: accessTag,
-                    tokenType,
+                    refreshToken: '',
+                    tokenType: token_type,
                     expiresAt: new Date(Date.now() + expires_in * 1000),
                 },
             });
@@ -101,7 +96,7 @@ let MetaGraphService = class MetaGraphService {
         if (!account || account.provider !== 'meta') {
             throw new common_1.HttpException('Invalid or non-Meta connected account', common_1.HttpStatus.BAD_REQUEST);
         }
-        const accessToken = this.tokenEncryption.decrypt(account.accessTokenIv, account.accessToken, account.accessTokenTag);
+        const accessToken = this.tokenEncryption.decrypt(account.accessTokenIv ?? '', account.accessToken, account.accessTokenTag ?? '');
         const tokenResponse = await this.http.axiosRef.get(this.TOKEN_URL, {
             params: {
                 grant_type: 'fb_exchange_token',
@@ -119,7 +114,6 @@ let MetaGraphService = class MetaGraphService {
                 accessTokenIv: accessIv,
                 accessTokenTag: accessTag,
                 expiresAt: new Date(Date.now() + expires_in * 1000),
-                updatedAt: new Date(),
             },
         });
     }
@@ -134,20 +128,21 @@ let MetaGraphService = class MetaGraphService {
             where: { id: accountId },
         });
     }
-    getAccessToken(accountId) {
-        const account = this.prisma.connectedAccount.findUnique({
+    async getAccessToken(accountId) {
+        const account = await this.prisma.connectedAccount.findUnique({
             where: { id: accountId },
         });
         if (!account || account.provider !== 'meta') {
             throw new Error('Invalid or non-Meta connected account');
         }
-        return this.tokenEncryption.decrypt(account.accessTokenIv, account.accessToken, account.accessTokenTag);
+        return this.tokenEncryption.decrypt(account.accessTokenIv ?? '', account.accessToken, account.accessTokenTag ?? '');
     }
 };
 exports.MetaGraphService = MetaGraphService;
 exports.MetaGraphService = MetaGraphService = __decorate([
     (0, common_1.Injectable)(),
-    __metadata("design:paramtypes", [typeof (_a = typeof common_1.HttpService !== "undefined" && common_1.HttpService) === "function" ? _a : Object, token_encryption_service_1.TokenEncryptionService,
+    __metadata("design:paramtypes", [axios_1.HttpService,
+        token_encryption_service_1.TokenEncryptionService,
         prisma_service_1.PrismaService])
 ], MetaGraphService);
 //# sourceMappingURL=meta-graph.service.js.map

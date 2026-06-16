@@ -2,7 +2,7 @@ import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { PrismaService } from '../prisma/prisma.service';
 import { RegisterDto } from './dto/register.dto';
-import * as bcrypt from 'bcrypt';
+import * as bcrypt from 'bcryptjs';
 
 @Injectable()
 export class AuthService {
@@ -28,8 +28,23 @@ export class AuthService {
   }
 
   async register(registerDto: RegisterDto) {
-    const { email, password, firstName, lastName, role, agencyId } = registerDto;
+    let { email, password, firstName, lastName, role, agencyId } = registerDto;
     const hashedPassword = await bcrypt.hash(password, 10);
+    
+    if (!agencyId) {
+      let agency = await this.prisma.agency.findFirst();
+      if (!agency) {
+        agency = await this.prisma.agency.create({
+          data: {
+            name: 'Default Agency',
+            description: 'Auto-generated default agency',
+            isActive: true,
+          }
+        });
+      }
+      agencyId = agency.id;
+    }
+
     return this.prisma.user.create({
       data: {
         email,

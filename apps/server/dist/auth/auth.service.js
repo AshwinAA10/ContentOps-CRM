@@ -46,7 +46,7 @@ exports.AuthService = void 0;
 const common_1 = require("@nestjs/common");
 const jwt_1 = require("@nestjs/jwt");
 const prisma_service_1 = require("../prisma/prisma.service");
-const bcrypt = __importStar(require("bcrypt"));
+const bcrypt = __importStar(require("bcryptjs"));
 let AuthService = class AuthService {
     constructor(prisma, jwtService) {
         this.prisma = prisma;
@@ -67,8 +67,21 @@ let AuthService = class AuthService {
         };
     }
     async register(registerDto) {
-        const { email, password, firstName, lastName, role, agencyId } = registerDto;
+        let { email, password, firstName, lastName, role, agencyId } = registerDto;
         const hashedPassword = await bcrypt.hash(password, 10);
+        if (!agencyId) {
+            let agency = await this.prisma.agency.findFirst();
+            if (!agency) {
+                agency = await this.prisma.agency.create({
+                    data: {
+                        name: 'Default Agency',
+                        description: 'Auto-generated default agency',
+                        isActive: true,
+                    }
+                });
+            }
+            agencyId = agency.id;
+        }
         return this.prisma.user.create({
             data: {
                 email,

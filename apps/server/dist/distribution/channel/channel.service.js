@@ -28,7 +28,11 @@ let ChannelService = class ChannelService {
         return this.prisma.channel.findUnique({ where });
     }
     update(params) {
-        return this.prisma.channel.update(params);
+        const { where, data } = params;
+        return this.prisma.channel.update({
+            where,
+            data: data,
+        });
     }
     remove(where) {
         return this.prisma.channel.delete({ where });

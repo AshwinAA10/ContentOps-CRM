@@ -30,7 +30,7 @@ export class IntegrationsController {
       return { url: `${process.env.FRONTEND_URL}/integrations/success?provider=google`, statusCode: HttpStatus.TEMPORARY_REDIRECT };
     } catch (err) {
       // Redirect to frontend with error
-      return { url: `${process.env.FRONTEND_URL}/integrations/error?provider=google&message=${encodeURIComponent(err.message)}`, statusCode: HttpStatus.TEMPORARY_REDIRECT };
+      return { url: `${process.env.FRONTEND_URL}/integrations/error?provider=google&message=${encodeURIComponent((err as Error).message)}`, statusCode: HttpStatus.TEMPORARY_REDIRECT };
     }
   }
 
@@ -53,7 +53,7 @@ export class IntegrationsController {
       await this.metaGraphService.handleCallback(code, state);
       return { url: `${process.env.FRONTEND_URL}/integrations/success?provider=meta`, statusCode: HttpStatus.TEMPORARY_REDIRECT };
     } catch (err) {
-      return { url: `${process.env.FRONTEND_URL}/integrations/error?provider=meta&message=${encodeURIComponent(err.message)}`, statusCode: HttpStatus.TEMPORARY_REDIRECT };
+      return { url: `${process.env.FRONTEND_URL}/integrations/error?provider=meta&message=${encodeURIComponent((err as Error).message)}`, statusCode: HttpStatus.TEMPORARY_REDIRECT };
     }
   }
 
@@ -75,7 +75,7 @@ export class IntegrationsController {
       await this.tiktokService.handleCallback(code, state);
       return { url: `${process.env.FRONTEND_URL}/integrations/success?provider=tiktok`, statusCode: HttpStatus.TEMPORARY_REDIRECT };
     } catch (err) {
-      return { url: `${process.env.FRONTEND_URL}/integrations/error?provider=tiktok&message=${encodeURIComponent(err.message)}`, statusCode: HttpStatus.TEMPORARY_REDIRECT };
+      return { url: `${process.env.FRONTEND_URL}/integrations/error?provider=tiktok&message=${encodeURIComponent((err as Error).message)}`, statusCode: HttpStatus.TEMPORARY_REDIRECT };
     }
   }
 }

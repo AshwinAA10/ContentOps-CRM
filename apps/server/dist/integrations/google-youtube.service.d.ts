@@ -1,4 +1,4 @@
-import { HttpService } from '@nestjs/common';
+import { HttpService } from '@nestjs/axios';
 import { TokenEncryptionService } from './token-encryption.service';
 import { PrismaService } from '../prisma/prisma.service';
 export declare class GoogleYouTubeService {
@@ -14,5 +14,5 @@ export declare class GoogleYouTubeService {
     handleCallback(code: string, state: string): Promise<void>;
     refreshToken(accountId: string): Promise<void>;
     revokeToken(accountId: string): Promise<void>;
-    getAccessToken(accountId: string): string;
+    getAccessToken(accountId: string): Promise<string>;
 }

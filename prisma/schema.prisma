@@ -108,21 +108,25 @@ model Channel {
 }
 
 model ConnectedAccount {
-  id            String   @id @default(uuid())
-  userId        String
-  user          User     @relation(fields: [userId], references: [id])
-  agencyId      String
-  agency        Agency   @relation(fields: [agencyId], references: [id])
-  channelId     String
-  channel       Channel  @relation(fields: [channelId], references: [id])
-  provider      String   // e.g., 'google', 'meta', 'tiktok'
-  accessToken   String   // Encrypted
-  refreshToken  String   // Encrypted
-  tokenType     String?
-  expiresAt     DateTime?
-  scope         String?
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
+  id               String    @id @default(uuid())
+  userId           String
+  user             User      @relation(fields: [userId], references: [id])
+  agencyId         String
+  agency           Agency    @relation(fields: [agencyId], references: [id])
+  channelId        String?
+  channel          Channel?  @relation(fields: [channelId], references: [id])
+  provider         String    // e.g., 'google', 'meta', 'tiktok'
+  accessToken      String    // Encrypted data (hex)
+  accessTokenIv    String?   // AES-GCM IV (hex)
+  accessTokenTag   String?   // AES-GCM auth tag (hex)
+  refreshToken     String    // Encrypted data (hex)
+  refreshTokenIv   String?   // AES-GCM IV (hex)
+  refreshTokenTag  String?   // AES-GCM auth tag (hex)
+  tokenType        String?
+  expiresAt        DateTime?
+  scope            String?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
 
   @@index([userId, provider])
   @@index([agencyId])

@@ -8,10 +8,10 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
-var _a;
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.TikTokService = void 0;
 const common_1 = require("@nestjs/common");
+const axios_1 = require("@nestjs/axios");
 const token_encryption_service_1 = require("./token-encryption.service");
 const prisma_service_1 = require("../prisma/prisma.service");
 let TikTokService = class TikTokService {
@@ -43,7 +43,7 @@ let TikTokService = class TikTokService {
         try {
             parsedState = JSON.parse(state);
         }
-        catch (e) {
+        catch (_e) {
             throw new common_1.HttpException('Invalid state parameter', common_1.HttpStatus.BAD_REQUEST);
         }
         const { agencyId, userId } = parsedState;
@@ -57,16 +57,12 @@ let TikTokService = class TikTokService {
         const { access_token, refresh_token, expires_in, scope, token_type } = tokenResponse.data;
         const { iv: accessIv, encryptedData: accessEncrypted, tag: accessTag } = this.tokenEncryption.encrypt(access_token);
         const { iv: refreshIv, encryptedData: refreshEncrypted, tag: refreshTag } = this.tokenEncryption.encrypt(refresh_token);
-        let connectedAccount = await this.prisma.connectedAccount.findFirst({
-            where: {
-                userId,
-                agencyId,
-                provider: 'tiktok',
-            },
+        const existingAccount = await this.prisma.connectedAccount.findFirst({
+            where: { userId, agencyId, provider: 'tiktok' },
         });
-        if (connectedAccount) {
-            connectedAccount = await this.prisma.connectedAccount.update({
-                where: { id: connectedAccount.id },
+        if (existingAccount) {
+            await this.prisma.connectedAccount.update({
+                where: { id: existingAccount.id },
                 data: {
                     accessToken: accessEncrypted,
                     accessTokenIv: accessIv,
@@ -74,15 +70,14 @@ let TikTokService = class TikTokService {
                     refreshToken: refreshEncrypted,
                     refreshTokenIv: refreshIv,
                     refreshTokenTag: refreshTag,
-                    tokenType,
+                    tokenType: token_type,
                     expiresAt: new Date(Date.now() + expires_in * 1000),
                     scope,
-                    updatedAt: new Date(),
                 },
             });
         }
         else {
-            connectedAccount = await this.prisma.connectedAccount.create({
+            await this.prisma.connectedAccount.create({
                 data: {
                     userId,
                     agencyId,
@@ -93,7 +88,7 @@ let TikTokService = class TikTokService {
                     refreshToken: refreshEncrypted,
                     refreshTokenIv: refreshIv,
                     refreshTokenTag: refreshTag,
-                    tokenType,
+                    tokenType: token_type,
                     expiresAt: new Date(Date.now() + expires_in * 1000),
                     scope,
                 },
@@ -107,7 +102,7 @@ let TikTokService = class TikTokService {
         if (!account || account.provider !== 'tiktok') {
             throw new common_1.HttpException('Invalid or non-TikTok connected account', common_1.HttpStatus.BAD_REQUEST);
         }
-        const refreshToken = this.tokenEncryption.decrypt(account.refreshTokenIv, account.refreshToken, account.refreshTokenTag);
+        const refreshToken = this.tokenEncryption.decrypt(account.refreshTokenIv ?? '', account.refreshToken, account.refreshTokenTag ?? '');
         const tokenResponse = await this.http.axiosRef.post(this.TOKEN_URL, {
             client_key: process.env.TIKTOK_CLIENT_KEY,
             client_secret: process.env.TIKTOK_CLIENT_SECRET,
@@ -122,9 +117,9 @@ let TikTokService = class TikTokService {
                 accessToken: accessEncrypted,
                 accessTokenIv: accessIv,
                 accessTokenTag: accessTag,
-                tokenType,
+                tokenType: token_type,
                 expiresAt: new Date(Date.now() + expires_in * 1000),
-                updatedAt: new Date(),
+                scope,
             },
         });
     }
@@ -135,7 +130,7 @@ let TikTokService = class TikTokService {
         if (!account || account.provider !== 'tiktok') {
             throw new common_1.HttpException('Invalid or non-TikTok connected account', common_1.HttpStatus.BAD_REQUEST);
         }
-        const accessToken = this.tokenEncryption.decrypt(account.accessTokenIv, account.accessToken, account.accessTokenTag);
+        const accessToken = this.tokenEncryption.decrypt(account.accessTokenIv ?? '', account.accessToken, account.accessTokenTag ?? '');
         await this.http.axiosRef.post(this.REVOKE_URL, {
             client_key: process.env.TIKTOK_CLIENT_KEY,
             client_secret: process.env.TIKTOK_CLIENT_SECRET,
@@ -145,20 +140,21 @@ let TikTokService = class TikTokService {
             where: { id: accountId },
         });
     }
-    getAccessToken(accountId) {
-        const account = this.prisma.connectedAccount.findUnique({
+    async getAccessToken(accountId) {
+        const account = await this.prisma.connectedAccount.findUnique({
             where: { id: accountId },
         });
         if (!account || account.provider !== 'tiktok') {
             throw new Error('Invalid or non-TikTok connected account');
         }
-        return this.tokenEncryption.decrypt(account.accessTokenIv, account.accessToken, account.accessTokenTag);
+        return this.tokenEncryption.decrypt(account.accessTokenIv ?? '', account.accessToken, account.accessTokenTag ?? '');
     }
 };
 exports.TikTokService = TikTokService;
 exports.TikTokService = TikTokService = __decorate([
     (0, common_1.Injectable)(),
-    __metadata("design:paramtypes", [typeof (_a = typeof common_1.HttpService !== "undefined" && common_1.HttpService) === "function" ? _a : Object, token_encryption_service_1.TokenEncryptionService,
+    __metadata("design:paramtypes", [axios_1.HttpService,
+        token_encryption_service_1.TokenEncryptionService,
         prisma_service_1.PrismaService])
 ], TikTokService);
 //# sourceMappingURL=tiktok.service.js.map

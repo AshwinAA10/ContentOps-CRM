@@ -1,4 +1,5 @@
 import { PrismaService } from '../prisma/prisma.service';
+import { Prisma } from '@prisma/client';
 export declare class AnalyticsService {
     private prisma;
     constructor(prisma: PrismaService);

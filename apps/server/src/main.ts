@@ -15,6 +15,12 @@ async function bootstrap() {
 
   // Global exception filter would be added here if needed
 
+  // Enable CORS for frontend
+  app.enableCors();
+
+  // Set global prefix for API
+  app.setGlobalPrefix('api');
+
   // Initialize Prisma service
   const prismaService = app.get(PrismaService);
   await prismaService.enableShutdownHooks(app);

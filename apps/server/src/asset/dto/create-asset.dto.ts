@@ -1,5 +1,5 @@
 import { IsNotEmpty, IsString, IsUrl, MaxLength, MinLength, IsOptional } from 'class-validator';
-import { AssetType } from '../prisma/client';
+import { AssetType } from '@prisma/client';
 
 export class CreateAssetDto {
   @IsNotEmpty()

@@ -1,4 +1,4 @@
-import { AssetType } from '../prisma/client';
+import { AssetType } from '@prisma/client';
 export declare class CreateAssetDto {
     name: string;
     type: AssetType;

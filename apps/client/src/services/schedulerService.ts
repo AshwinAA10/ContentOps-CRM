@@ -1,5 +1,6 @@
 import api from './api';
-import { Schedule } from '../types';
+import type { Schedule } from '@shared/types';
+
 
 export const schedulerService = {
   getAll: async (): Promise<Schedule[]> => {

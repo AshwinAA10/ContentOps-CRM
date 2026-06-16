@@ -1,7 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
+import { Prisma } from '@prisma/client';
 import { CreateChannelDto } from './dto/create-channel.dto';
 import { UpdateChannelDto } from './dto/update-channel.dto';
+
 
 @Injectable()
 export class ChannelService {
@@ -9,9 +11,10 @@ export class ChannelService {
 
   create(createChannelDto: CreateChannelDto) {
     return this.prisma.channel.create({
-      data: createChannelDto,
+      data: createChannelDto as unknown as Prisma.ChannelUncheckedCreateInput,
     });
   }
+
 
   findMany(params: {
     skip?: number;
@@ -29,9 +32,13 @@ export class ChannelService {
 
   update(params: {
     where: Prisma.ChannelWhereUniqueInput;
-    data: Prisma.ChannelUpdateInput;
+    data: UpdateChannelDto;
   }) {
-    return this.prisma.channel.update(params);
+    const { where, data } = params;
+    return this.prisma.channel.update({
+      where,
+      data: data as unknown as Prisma.ChannelUncheckedUpdateInput,
+    });
   }
 
   remove(where: Prisma.ChannelWhereUniqueInput) {

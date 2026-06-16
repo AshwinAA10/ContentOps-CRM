@@ -1,5 +1,5 @@
 import { IsNotEmpty, IsEnum } from 'class-validator';
-import { ScheduleStatus } from '../../../prisma/client';
+import { ScheduleStatus } from '@prisma/client';
 
 export class UpdateScheduleStatusDto {
   @IsNotEmpty()

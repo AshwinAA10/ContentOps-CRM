@@ -5,58 +5,58 @@ export declare class ChannelController {
     private readonly channelService;
     constructor(channelService: ChannelService);
     create(createChannelDto: CreateChannelDto): import("@prisma/client").Prisma.Prisma__ChannelClient<{
-        agencyId: string;
         id: string;
+        name: string;
+        type: import("@prisma/client").$Enums.ChannelType;
+        config: import("@prisma/client/runtime/library").JsonValue | null;
         isActive: boolean;
         createdAt: Date;
         updatedAt: Date;
         deletedAt: Date | null;
-        name: string;
-        type: import("@prisma/client").$Enums.ChannelType;
-        config: import("@prisma/client/runtime/library").JsonValue | null;
+        agencyId: string;
     }, never, import("@prisma/client/runtime/library").DefaultArgs>;
     findAll(): import("@prisma/client").Prisma.PrismaPromise<{
-        agencyId: string;
         id: string;
+        name: string;
+        type: import("@prisma/client").$Enums.ChannelType;
+        config: import("@prisma/client/runtime/library").JsonValue | null;
         isActive: boolean;
         createdAt: Date;
         updatedAt: Date;
         deletedAt: Date | null;
-        name: string;
-        type: import("@prisma/client").$Enums.ChannelType;
-        config: import("@prisma/client/runtime/library").JsonValue | null;
+        agencyId: string;
     }[]>;
     findOne(id: string): import("@prisma/client").Prisma.Prisma__ChannelClient<{
-        agencyId: string;
         id: string;
+        name: string;
+        type: import("@prisma/client").$Enums.ChannelType;
+        config: import("@prisma/client/runtime/library").JsonValue | null;
         isActive: boolean;
         createdAt: Date;
         updatedAt: Date;
         deletedAt: Date | null;
-        name: string;
-        type: import("@prisma/client").$Enums.ChannelType;
-        config: import("@prisma/client/runtime/library").JsonValue | null;
+        agencyId: string;
     } | null, null, import("@prisma/client/runtime/library").DefaultArgs>;
     update(id: string, updateChannelDto: UpdateChannelDto): import("@prisma/client").Prisma.Prisma__ChannelClient<{
-        agencyId: string;
         id: string;
+        name: string;
+        type: import("@prisma/client").$Enums.ChannelType;
+        config: import("@prisma/client/runtime/library").JsonValue | null;
         isActive: boolean;
         createdAt: Date;
         updatedAt: Date;
         deletedAt: Date | null;
-        name: string;
-        type: import("@prisma/client").$Enums.ChannelType;
-        config: import("@prisma/client/runtime/library").JsonValue | null;
+        agencyId: string;
     }, never, import("@prisma/client/runtime/library").DefaultArgs>;
     remove(id: string): import("@prisma/client").Prisma.Prisma__ChannelClient<{
-        agencyId: string;
         id: string;
+        name: string;
+        type: import("@prisma/client").$Enums.ChannelType;
+        config: import("@prisma/client/runtime/library").JsonValue | null;
         isActive: boolean;
         createdAt: Date;
         updatedAt: Date;
         deletedAt: Date | null;
-        name: string;
-        type: import("@prisma/client").$Enums.ChannelType;
-        config: import("@prisma/client/runtime/library").JsonValue | null;
+        agencyId: string;
     }, never, import("@prisma/client/runtime/library").DefaultArgs>;
 }

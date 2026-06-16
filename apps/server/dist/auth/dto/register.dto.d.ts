@@ -5,5 +5,5 @@ export declare class RegisterDto {
     firstName: string;
     lastName: string;
     role: Role;
-    agencyId: string;
+    agencyId?: string;
 }

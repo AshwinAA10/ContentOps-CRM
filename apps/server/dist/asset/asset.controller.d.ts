@@ -5,12 +5,12 @@ export declare class AssetController {
     private readonly assetService;
     constructor(assetService: AssetService);
     create(createAssetDto: CreateAssetDto): Promise<{
-        agencyId: string;
         id: string;
         isActive: boolean;
         createdAt: Date;
         updatedAt: Date;
         deletedAt: Date | null;
+        agencyId: string;
         name: string;
         type: import("@prisma/client").$Enums.AssetType;
         url: string;
@@ -20,12 +20,12 @@ export declare class AssetController {
         ownerId: string;
     }>;
     findAll(): Promise<{
-        agencyId: string;
         id: string;
         isActive: boolean;
         createdAt: Date;
         updatedAt: Date;
         deletedAt: Date | null;
+        agencyId: string;
         name: string;
         type: import("@prisma/client").$Enums.AssetType;
         url: string;
@@ -35,12 +35,12 @@ export declare class AssetController {
         ownerId: string;
     }[]>;
     findOne(id: string): Promise<{
-        agencyId: string;
         id: string;
         isActive: boolean;
         createdAt: Date;
         updatedAt: Date;
         deletedAt: Date | null;
+        agencyId: string;
         name: string;
         type: import("@prisma/client").$Enums.AssetType;
         url: string;
@@ -50,12 +50,12 @@ export declare class AssetController {
         ownerId: string;
     } | null>;
     update(id: string, updateAssetDto: UpdateAssetDto): Promise<{
-        agencyId: string;
         id: string;
         isActive: boolean;
         createdAt: Date;
         updatedAt: Date;
         deletedAt: Date | null;
+        agencyId: string;
         name: string;
         type: import("@prisma/client").$Enums.AssetType;
         url: string;
@@ -65,12 +65,12 @@ export declare class AssetController {
         ownerId: string;
     }>;
     remove(id: string): Promise<{
-        agencyId: string;
         id: string;
         isActive: boolean;
         createdAt: Date;
         updatedAt: Date;
         deletedAt: Date | null;
+        agencyId: string;
         name: string;
         type: import("@prisma/client").$Enums.AssetType;
         url: string;

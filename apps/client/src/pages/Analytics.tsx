@@ -1,12 +1,17 @@
 import React, { useEffect, useState } from 'react';
 import { analyticsService } from '../services/analyticsService';
-import { KPICards } from '../components/ui/KPICards';
-import { AnalyticsCharts } from '../components/ui/AnalyticsCharts';
+import { AnalyticsKPIs } from '../components/analytics/AnalyticsKPIs';
+import { AnalyticsMainChart } from '../components/analytics/AnalyticsMainChart';
+import { AnalyticsDemographics } from '../components/analytics/AnalyticsDemographics';
+import { TopAssetsList } from '../components/analytics/TopAssetsList';
+import { motion } from 'framer-motion';
+import { useToast } from '../components/ui/Toast';
 
 export const Analytics: React.FC = () => {
   const [summary, setSummary] = useState<any>(null);
   const [kpiData, setKPIData] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const { toast } = useToast();
 
   useEffect(() => {
     const fetchData = async () => {
@@ -29,33 +34,44 @@ export const Analytics: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="p-6">
-        <div className="flex items-center justify-center h-[200px]">
-          <div className="animate-spin rounded-full border-4 border-t-indigo-600 w-12 h-12"></div>
-        </div>
+      <div className="flex flex-col items-center justify-center h-64 space-y-4">
+        <div className="w-8 h-8 border-4 border-indigo-200 border-t-indigo-600 rounded-full animate-spin"></div>
       </div>
     );
   }
 
   return (
-    <div className="p-6">
-      <h1 className="text-2xl font-bold mb-6">Analytics</h1>
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4 mb-6">
-        {summary && (
-          <>
-            <KPICards title="Total Agencies" value={summary.totalAgencies} />
-            <KPICards title="Total Users" value={summary.totalUsers} />
-            <KPICards title="Total Assets" value={summary.totalAssets} />
-            <KPICards title="Total Schedules" value={summary.totalSchedules} />
-            <KPICards title="Total Channels" value={summary.totalChannels} />
-            <KPICards title="Total Analytics Snapshots" value={summary.totalAnalyticsSnapshots} />
-          </>
-        )}
+    <div className="pb-12 min-h-full">
+      <div className="mb-6 flex items-center justify-between">
+        <div>
+          <h1 className="text-3xl font-bold text-slate-900 tracking-tight">Performance Analytics</h1>
+          <p className="text-slate-500 mt-1">Track engagement, reach, and conversion across all channels</p>
+        </div>
+        <button 
+          onClick={() => toast('Exporting report as PDF...', 'success')}
+          className="px-5 py-2.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-xl font-medium shadow-sm transition-all active:scale-95 flex items-center space-x-2"
+        >
+          <span>Export Report</span>
+        </button>
       </div>
-      <div className="space-y-6">
-        <h2 className="text-xl font-bold mb-4">KPI Trends</h2>
-        <AnalyticsCharts data={kpiData} />
-      </div>
+
+      <motion.div
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.3 }}
+      >
+        {/* KPI Cards Row */}
+        <AnalyticsKPIs />
+
+        {/* Main Performance Area Chart */}
+        <AnalyticsMainChart />
+
+        {/* Demographics & Formats */}
+        <AnalyticsDemographics />
+
+        {/* Top Assets Carousel */}
+        <TopAssetsList />
+      </motion.div>
     </div>
   );
 };

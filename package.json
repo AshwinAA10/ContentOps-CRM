@@ -17,5 +17,16 @@
   },
   "dependencies": {
     "@prisma/client": "5.22.0"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "@nestjs/core",
+      "@prisma/client",
+      "@prisma/engines",
+      "esbuild",
+      "msgpackr-extract",
+      "prisma",
+      "bullmq"
+    ]
   }
 }

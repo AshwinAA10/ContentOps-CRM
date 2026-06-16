@@ -1,4 +1,4 @@
-import { ScheduleStatus } from '../../../prisma/client';
+import { ScheduleStatus } from '@prisma/client';
 export declare class UpdateScheduleStatusDto {
     status: ScheduleStatus;
 }

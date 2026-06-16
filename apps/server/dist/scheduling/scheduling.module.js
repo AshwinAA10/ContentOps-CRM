@@ -13,13 +13,14 @@ const config_1 = require("@nestjs/config");
 const scheduling_service_1 = require("./scheduling.service");
 const schedule_processor_1 = require("./schedule.processor");
 const schedule_cron_1 = require("./schedule.cron");
+const prisma_service_1 = require("../prisma/prisma.service");
 let SchedulingModule = class SchedulingModule {
 };
 exports.SchedulingModule = SchedulingModule;
 exports.SchedulingModule = SchedulingModule = __decorate([
     (0, common_1.Module)({
         imports: [
-            bullmq_1.BullsModule.forRootAsync({
+            bullmq_1.BullModule.forRootAsync({
                 inject: [config_1.ConfigService],
                 useFactory: (config) => ({
                     connection: {
@@ -28,11 +29,11 @@ exports.SchedulingModule = SchedulingModule = __decorate([
                     },
                 }),
             }),
-            bullmq_1.BullsModule.registerQueue({
+            bullmq_1.BullModule.registerQueue({
                 name: 'schedule-queue',
             }),
         ],
-        providers: [scheduling_service_1.SchedulingService, schedule_processor_1.ScheduleProcessor, schedule_cron_1.ScheduleCron],
+        providers: [scheduling_service_1.SchedulingService, schedule_processor_1.ScheduleProcessor, schedule_cron_1.ScheduleCron, prisma_service_1.PrismaService],
         exports: [scheduling_service_1.SchedulingService],
     })
 ], SchedulingModule);

@@ -1,7 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
+import { Prisma } from '@prisma/client';
 import { CreateScheduleDto } from './dto/create-schedule.dto';
 import { UpdateScheduleStatusDto } from './dto/update-schedule-status.dto';
+
 
 @Injectable()
 export class ScheduleService {
@@ -10,11 +12,12 @@ export class ScheduleService {
   async create(createScheduleDto: CreateScheduleDto) {
     return this.prisma.schedule.create({
       data: {
-        ...createScheduleDto,
+        ...(createScheduleDto as unknown as Prisma.ScheduleUncheckedCreateInput),
         deletedAt: null,
       },
     });
   }
+
 
   async findMany(params: {
     skip?: number;

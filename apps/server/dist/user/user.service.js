@@ -17,7 +17,7 @@ let UserService = class UserService {
         this.prisma = prisma;
     }
     create(data) {
-        return this.prisma.user.create({ data });
+        return this.prisma.user.create({ data: data });
     }
     findUnique(where) {
         return this.prisma.user.findUnique({ where });

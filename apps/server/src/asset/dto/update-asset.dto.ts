@@ -1,5 +1,5 @@
-import { IsString, IsUrl, MaxLength, MinLength, IsOptional } from 'class-validator';
-import { AssetType } from '../prisma/client';
+import { IsString, IsUrl, MaxLength, MinLength, IsOptional, IsNumber, IsInt } from 'class-validator';
+import { AssetType } from '@prisma/client';
 
 export class UpdateAssetDto {
   @IsOptional()
@@ -20,10 +20,10 @@ export class UpdateAssetDto {
   dimensions?: string;
 
   @IsOptional()
-  @IsString()
-  duration?: string;
+  @IsInt()
+  duration?: number;
 
   @IsOptional()
-  @IsString()
-  fileSize?: string;
+  @IsNumber()
+  fileSize?: number;
 }

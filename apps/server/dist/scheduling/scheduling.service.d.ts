@@ -6,10 +6,10 @@ export declare class SchedulingService {
     constructor(scheduleQueue: Queue, prisma: PrismaService);
     addToQueue(scheduleId: string, delay?: number): Promise<void>;
     getQueueStatus(): Promise<{
-        waiting: any;
-        active: any;
-        completed: any;
-        failed: any;
+        waiting: number;
+        active: number;
+        completed: number;
+        failed: number;
     }>;
     pause(): Promise<void>;
     resume(): Promise<void>;

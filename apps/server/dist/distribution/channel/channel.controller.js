@@ -11,7 +11,6 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 var __param = (this && this.__param) || function (paramIndex, decorator) {
     return function (target, key) { decorator(target, key, paramIndex); }
 };
-var _a, _b;
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.ChannelController = void 0;
 const common_1 = require("@nestjs/common");
@@ -51,7 +50,7 @@ __decorate([
     (0, roles_decorator_1.Roles)(client_1.Role.ADMIN),
     __param(0, (0, common_1.Body)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [typeof (_a = typeof create_channel_dto_1.CreateChannelDto !== "undefined" && create_channel_dto_1.CreateChannelDto) === "function" ? _a : Object]),
+    __metadata("design:paramtypes", [create_channel_dto_1.CreateChannelDto]),
     __metadata("design:returntype", void 0)
 ], ChannelController.prototype, "create", null);
 __decorate([
@@ -73,7 +72,7 @@ __decorate([
     __param(0, (0, common_1.Param)('id')),
     __param(1, (0, common_1.Body)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String, typeof (_b = typeof update_channel_dto_1.UpdateChannelDto !== "undefined" && update_channel_dto_1.UpdateChannelDto) === "function" ? _b : Object]),
+    __metadata("design:paramtypes", [String, update_channel_dto_1.UpdateChannelDto]),
     __metadata("design:returntype", void 0)
 ], ChannelController.prototype, "update", null);
 __decorate([

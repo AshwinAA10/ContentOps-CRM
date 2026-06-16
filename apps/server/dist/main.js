@@ -11,6 +11,8 @@ async function bootstrap() {
         forbidNonWhitelisted: true,
         transform: true,
     }));
+    app.enableCors();
+    app.setGlobalPrefix('api');
     const prismaService = app.get(prisma_service_1.PrismaService);
     await prismaService.enableShutdownHooks(app);
     await app.listen(3000);

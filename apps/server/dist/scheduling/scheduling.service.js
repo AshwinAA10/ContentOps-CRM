@@ -11,7 +11,6 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 var __param = (this && this.__param) || function (paramIndex, decorator) {
     return function (target, key) { decorator(target, key, paramIndex); }
 };
-var _a;
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.SchedulingService = void 0;
 const common_1 = require("@nestjs/common");
@@ -34,7 +33,7 @@ let SchedulingService = class SchedulingService {
     }
     async getQueueStatus() {
         const [waiting, active, completed, failed] = await Promise.all([
-            this.scheduleQueue.getWaitCount(),
+            this.scheduleQueue.getWaitingCount(),
             this.scheduleQueue.getActiveCount(),
             this.scheduleQueue.getCompletedCount(),
             this.scheduleQueue.getFailedCount(),
@@ -57,6 +56,7 @@ exports.SchedulingService = SchedulingService;
 exports.SchedulingService = SchedulingService = __decorate([
     (0, common_1.Injectable)(),
     __param(0, (0, bullmq_1.InjectQueue)('schedule-queue')),
-    __metadata("design:paramtypes", [typeof (_a = typeof bullmq_2.Queue !== "undefined" && bullmq_2.Queue) === "function" ? _a : Object, prisma_service_1.PrismaService])
+    __metadata("design:paramtypes", [bullmq_2.Queue,
+        prisma_service_1.PrismaService])
 ], SchedulingService);
 //# sourceMappingURL=scheduling.service.js.map

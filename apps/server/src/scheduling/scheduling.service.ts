@@ -34,7 +34,7 @@ export class SchedulingService {
    */
   async getQueueStatus() {
     const [waiting, active, completed, failed] = await Promise.all([
-      this.scheduleQueue.getWaitCount(),
+      this.scheduleQueue.getWaitingCount(),
       this.scheduleQueue.getActiveCount(),
       this.scheduleQueue.getCompletedCount(),
       this.scheduleQueue.getFailedCount(),

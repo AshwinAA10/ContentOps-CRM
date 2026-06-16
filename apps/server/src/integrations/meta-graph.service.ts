@@ -1,4 +1,5 @@
-import { Injectable, HttpService, HttpException, HttpStatus } from '@nestjs/common';
+import { Injectable, HttpException, HttpStatus } from '@nestjs/common';
+import { HttpService } from '@nestjs/axios';
 import { TokenEncryptionService } from './token-encryption.service';
 import { PrismaService } from '../prisma/prisma.service';
 
@@ -13,9 +14,8 @@ export class MetaGraphService {
   // Meta (Facebook) OAuth endpoint
   private readonly AUTH_URL = 'https://www.facebook.com/v18.0/dialog/oauth';
   private readonly TOKEN_URL = 'https://graph.facebook.com/v18.0/oauth/access_token';
-  private readonly DEBUG_TOKEN_URL = 'https://graph.facebook.com/v18.0/debug_token';
 
-  // Scopes for Meta Graph API (for Instagram and Facebook Pages)
+  // Scopes for Meta Graph API
   private readonly SCOPES = [
     'pages_read_engagement',
     'pages_manage_posts',
@@ -41,19 +41,17 @@ export class MetaGraphService {
 
   /**
    * Handle the OAuth callback from Meta
-   * Exchange authorization code for access token
    */
   async handleCallback(code: string, state: string): Promise<void> {
     let parsedState: { agencyId: string; userId: string };
     try {
       parsedState = JSON.parse(state);
-    } catch (e) {
+    } catch (_e) {
       throw new HttpException('Invalid state parameter', HttpStatus.BAD_REQUEST);
     }
 
     const { agencyId, userId } = parsedState;
 
-    // Exchange code for tokens
     const tokenResponse = await this.http.axiosRef.get(this.TOKEN_URL, {
       params: {
         client_id: process.env.META_CLIENT_ID,
@@ -63,38 +61,31 @@ export class MetaGraphService {
       },
     });
 
-    const { access_token, token_type, expires_in } = tokenResponse.data;
+    const { access_token, token_type, expires_in } = tokenResponse.data as {
+      access_token: string;
+      token_type: string;
+      expires_in: number;
+    };
 
-    // For long-lived tokens, we need to exchange the short-lived token
-    // But for simplicity, we assume we get a long-lived token or we handle it elsewhere.
-    // In production, you would exchange for a long-lived token.
-
-    // Encrypt the access token
     const { iv: accessIv, encryptedData: accessEncrypted, tag: accessTag } = this.tokenEncryption.encrypt(access_token);
 
-    // Find or create the connected account
-    let connectedAccount = await this.prisma.connectedAccount.findFirst({
-      where: {
-        userId,
-        agencyId,
-        provider: 'meta',
-      },
+    const existingAccount = await this.prisma.connectedAccount.findFirst({
+      where: { userId, agencyId, provider: 'meta' },
     });
 
-    if (connectedAccount) {
-      connectedAccount = await this.prisma.connectedAccount.update({
-        where: { id: connectedAccount.id },
+    if (existingAccount) {
+      await this.prisma.connectedAccount.update({
+        where: { id: existingAccount.id },
         data: {
           accessToken: accessEncrypted,
           accessTokenIv: accessIv,
           accessTokenTag: accessTag,
-          tokenType,
+          tokenType: token_type,
           expiresAt: new Date(Date.now() + expires_in * 1000),
-          updatedAt: new Date(),
         },
       });
     } else {
-      connectedAccount = await this.prisma.connectedAccount.create({
+      await this.prisma.connectedAccount.create({
         data: {
           userId,
           agencyId,
@@ -102,7 +93,8 @@ export class MetaGraphService {
           accessToken: accessEncrypted,
           accessTokenIv: accessIv,
           accessTokenTag: accessTag,
-          tokenType,
+          refreshToken: '',
+          tokenType: token_type,
           expiresAt: new Date(Date.now() + expires_in * 1000),
         },
       });
@@ -110,9 +102,7 @@ export class MetaGraphService {
   }
 
   /**
-   * Refresh the access token for Meta (by exchanging for a new long-lived token)
-   * Note: Meta does not have a traditional refresh token. We get a long-lived token (about 60 days)
-   * and then we need to refresh it before it expires.
+   * Refresh the access token for Meta
    */
   async refreshToken(accountId: string): Promise<void> {
     const account = await this.prisma.connectedAccount.findUnique({
@@ -123,14 +113,12 @@ export class MetaGraphService {
       throw new HttpException('Invalid or non-Meta connected account', HttpStatus.BAD_REQUEST);
     }
 
-    // Decrypt the current access token
     const accessToken = this.tokenEncryption.decrypt(
-      account.accessTokenIv,
+      account.accessTokenIv ?? '',
       account.accessToken,
-      account.accessTokenTag,
+      account.accessTokenTag ?? '',
     );
 
-    // Exchange for a new long-lived token
     const tokenResponse = await this.http.axiosRef.get(this.TOKEN_URL, {
       params: {
         grant_type: 'fb_exchange_token',
@@ -140,12 +128,13 @@ export class MetaGraphService {
       },
     });
 
-    const { access_token: newAccessToken, expires_in } = tokenResponse.data;
+    const { access_token: newAccessToken, expires_in } = tokenResponse.data as {
+      access_token: string;
+      expires_in: number;
+    };
 
-    // Encrypt new access token
     const { iv: accessIv, encryptedData: accessEncrypted, tag: accessTag } = this.tokenEncryption.encrypt(newAccessToken);
 
-    // Update the account
     await this.prisma.connectedAccount.update({
       where: { id: accountId },
       data: {
@@ -153,15 +142,12 @@ export class MetaGraphService {
         accessTokenIv: accessIv,
         accessTokenTag: accessTag,
         expiresAt: new Date(Date.now() + expires_in * 1000),
-        updatedAt: new Date(),
       },
     });
   }
 
   /**
    * Revoke the token and disconnect the account
-   * Note: Meta does not have a standard revoke endpoint. We can delete the token by setting it to null or removing the permission.
-   * For simplicity, we just remove the connected account.
    */
   async revokeToken(accountId: string): Promise<void> {
     const account = await this.prisma.connectedAccount.findUnique({
@@ -172,7 +158,6 @@ export class MetaGraphService {
       throw new HttpException('Invalid or non-Meta connected account', HttpStatus.BAD_REQUEST);
     }
 
-    // Remove the connected account
     await this.prisma.connectedAccount.delete({
       where: { id: accountId },
     });
@@ -181,8 +166,8 @@ export class MetaGraphService {
   /**
    * Get the decrypted access token for API calls
    */
-  getAccessToken(accountId: string): string {
-    const account = this.prisma.connectedAccount.findUnique({
+  async getAccessToken(accountId: string): Promise<string> {
+    const account = await this.prisma.connectedAccount.findUnique({
       where: { id: accountId },
     });
 
@@ -191,9 +176,9 @@ export class MetaGraphService {
     }
 
     return this.tokenEncryption.decrypt(
-      account.accessTokenIv,
+      account.accessTokenIv ?? '',
       account.accessToken,
-      account.accessTokenTag,
+      account.accessTokenTag ?? '',
     );
   }
 }

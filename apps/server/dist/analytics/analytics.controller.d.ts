@@ -10,6 +10,19 @@ export declare class AnalyticsController {
         recordedAt: Date;
         scheduleId: string;
     }>;
+    getSummary(): Promise<{
+        totalAgencies: number;
+        totalUsers: number;
+        totalAssets: number;
+        totalChannels: number;
+        totalSchedules: number;
+        totalAnalyticsSnapshots: number;
+    }>;
+    getKPIAggregation(): Promise<{
+        scheduleId: string;
+        metricName: string;
+        totalValue: number;
+    }[]>;
     findAll(): Promise<{
         id: string;
         metricName: string;
@@ -24,17 +37,4 @@ export declare class AnalyticsController {
         recordedAt: Date;
         scheduleId: string;
     } | null>;
-    getSummary(): Promise<{
-        totalAgencies: number;
-        totalUsers: number;
-        totalAssets: number;
-        totalChannels: number;
-        totalSchedules: number;
-        totalAnalyticsSnapshots: number;
-    }>;
-    getKPIAggregation(): Promise<{
-        scheduleId: string;
-        metricName: string;
-        totalValue: number;
-    }[]>;
 }

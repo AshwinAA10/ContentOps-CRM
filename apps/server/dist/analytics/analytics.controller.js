@@ -27,17 +27,17 @@ let AnalyticsController = class AnalyticsController {
     create(createAnalyticsSnapshotDto) {
         return this.analyticsService.create(createAnalyticsSnapshotDto);
     }
-    findAll() {
-        return this.analyticsService.findMany({});
-    }
-    findOne(id) {
-        return this.analyticsService.findUnique({ id });
-    }
     async getSummary() {
         return this.analyticsService.getSummary();
     }
     async getKPIAggregation() {
         return this.analyticsService.getKPIAggregation();
+    }
+    findAll() {
+        return this.analyticsService.findMany({});
+    }
+    findOne(id) {
+        return this.analyticsService.findUnique({ id });
     }
 };
 exports.AnalyticsController = AnalyticsController;
@@ -49,19 +49,6 @@ __decorate([
     __metadata("design:paramtypes", [create_analytics_snapshot_dto_1.CreateAnalyticsSnapshotDto]),
     __metadata("design:returntype", void 0)
 ], AnalyticsController.prototype, "create", null);
-__decorate([
-    (0, common_1.Get)(),
-    __metadata("design:type", Function),
-    __metadata("design:paramtypes", []),
-    __metadata("design:returntype", void 0)
-], AnalyticsController.prototype, "findAll", null);
-__decorate([
-    (0, common_1.Get)(':id'),
-    __param(0, (0, common_1.Param)('id')),
-    __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String]),
-    __metadata("design:returntype", void 0)
-], AnalyticsController.prototype, "findOne", null);
 __decorate([
     (0, common_1.Get)('summary'),
     (0, roles_decorator_1.Roles)(client_1.Role.ADMIN, client_1.Role.CREATOR, client_1.Role.EDITOR),
@@ -76,6 +63,19 @@ __decorate([
     __metadata("design:paramtypes", []),
     __metadata("design:returntype", Promise)
 ], AnalyticsController.prototype, "getKPIAggregation", null);
+__decorate([
+    (0, common_1.Get)(),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", []),
+    __metadata("design:returntype", void 0)
+], AnalyticsController.prototype, "findAll", null);
+__decorate([
+    (0, common_1.Get)(':id'),
+    __param(0, (0, common_1.Param)('id')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String]),
+    __metadata("design:returntype", void 0)
+], AnalyticsController.prototype, "findOne", null);
 exports.AnalyticsController = AnalyticsController = __decorate([
     (0, common_1.Controller)('analytics'),
     (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard, roles_guard_1.RolesGuard),

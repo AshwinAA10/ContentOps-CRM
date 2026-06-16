@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
-import { Asset } from '@prisma/client';
+import { Prisma, Asset } from '@prisma/client';
 import { CreateAssetDto } from './dto/create-asset.dto';
 import { UpdateAssetDto } from './dto/update-asset.dto';
 
@@ -11,7 +11,7 @@ export class AssetService {
   async create(createAssetDto: CreateAssetDto): Promise<Asset> {
     return this.prisma.asset.create({
       data: {
-        ...createAssetDto,
+        ...(createAssetDto as unknown as Prisma.AssetUncheckedCreateInput),
         deletedAt: null,
       },
     });
@@ -37,7 +37,7 @@ export class AssetService {
     }
     return this.prisma.asset.update({
       where: { id },
-      data: updateAssetDto,
+      data: updateAssetDto as unknown as Prisma.AssetUncheckedUpdateInput,
     });
   }
 

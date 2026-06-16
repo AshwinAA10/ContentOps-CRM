@@ -1,45 +1,47 @@
 import { PrismaService } from '../prisma/prisma.service';
+import { Prisma } from '@prisma/client';
+import { CreateUserDto } from './dto/create-user.dto';
 export declare class UserService {
     private prisma;
     constructor(prisma: PrismaService);
-    create(data: Prisma.UserCreateInput): import("@prisma/client").Prisma.Prisma__UserClient<{
+    create(data: CreateUserDto): Prisma.Prisma__UserClient<{
+        id: string;
         email: string;
         password: string;
         firstName: string;
         lastName: string;
         role: import("@prisma/client").$Enums.Role;
-        agencyId: string;
-        id: string;
         isActive: boolean;
         createdAt: Date;
         updatedAt: Date;
         deletedAt: Date | null;
+        agencyId: string;
     }, never, import("@prisma/client/runtime/library").DefaultArgs>;
-    findUnique(where: Prisma.UserWhereUniqueInput): import("@prisma/client").Prisma.Prisma__UserClient<{
+    findUnique(where: Prisma.UserWhereUniqueInput): Prisma.Prisma__UserClient<{
+        id: string;
         email: string;
         password: string;
         firstName: string;
         lastName: string;
         role: import("@prisma/client").$Enums.Role;
-        agencyId: string;
-        id: string;
         isActive: boolean;
         createdAt: Date;
         updatedAt: Date;
         deletedAt: Date | null;
+        agencyId: string;
     } | null, null, import("@prisma/client/runtime/library").DefaultArgs>;
-    findFirst(where: Prisma.UserWhereInput): import("@prisma/client").Prisma.Prisma__UserClient<{
+    findFirst(where: Prisma.UserWhereInput): Prisma.Prisma__UserClient<{
+        id: string;
         email: string;
         password: string;
         firstName: string;
         lastName: string;
         role: import("@prisma/client").$Enums.Role;
-        agencyId: string;
-        id: string;
         isActive: boolean;
         createdAt: Date;
         updatedAt: Date;
         deletedAt: Date | null;
+        agencyId: string;
     } | null, null, import("@prisma/client/runtime/library").DefaultArgs>;
     findMany(params: {
         skip?: number;
@@ -47,46 +49,46 @@ export declare class UserService {
         cursor?: Prisma.UserWhereUniqueInput;
         where?: Prisma.UserWhereInput;
         orderBy?: Prisma.UserOrderByWithRelationInput;
-    }): import("@prisma/client").Prisma.PrismaPromise<{
+    }): Prisma.PrismaPromise<{
+        id: string;
         email: string;
         password: string;
         firstName: string;
         lastName: string;
         role: import("@prisma/client").$Enums.Role;
-        agencyId: string;
-        id: string;
         isActive: boolean;
         createdAt: Date;
         updatedAt: Date;
         deletedAt: Date | null;
+        agencyId: string;
     }[]>;
     update(params: {
         where: Prisma.UserWhereUniqueInput;
         data: Prisma.UserUpdateInput;
-    }): import("@prisma/client").Prisma.Prisma__UserClient<{
+    }): Prisma.Prisma__UserClient<{
+        id: string;
         email: string;
         password: string;
         firstName: string;
         lastName: string;
         role: import("@prisma/client").$Enums.Role;
-        agencyId: string;
-        id: string;
         isActive: boolean;
         createdAt: Date;
         updatedAt: Date;
         deletedAt: Date | null;
+        agencyId: string;
     }, never, import("@prisma/client/runtime/library").DefaultArgs>;
-    remove(where: Prisma.UserWhereUniqueInput): import("@prisma/client").Prisma.Prisma__UserClient<{
+    remove(where: Prisma.UserWhereUniqueInput): Prisma.Prisma__UserClient<{
+        id: string;
         email: string;
         password: string;
         firstName: string;
         lastName: string;
         role: import("@prisma/client").$Enums.Role;
-        agencyId: string;
-        id: string;
         isActive: boolean;
         createdAt: Date;
         updatedAt: Date;
         deletedAt: Date | null;
+        agencyId: string;
     }, never, import("@prisma/client/runtime/library").DefaultArgs>;
 }
