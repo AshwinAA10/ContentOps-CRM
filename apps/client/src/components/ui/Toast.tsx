@@ -4,14 +4,20 @@ import { X, CheckCircle2, AlertCircle, Info } from 'lucide-react';
 
 export type ToastType = 'success' | 'error' | 'info';
 
+export interface ToastAction {
+  label: string;
+  onClick: () => void;
+}
+
 export interface Toast {
   id: string;
   message: string;
   type: ToastType;
+  action?: ToastAction;
 }
 
 interface ToastContextType {
-  toast: (message: string, type?: ToastType) => void;
+  toast: (message: string, type?: ToastType, action?: ToastAction) => void;
 }
 
 const ToastContext = createContext<ToastContextType | undefined>(undefined);
@@ -27,9 +33,9 @@ export const useToast = () => {
 export const ToastProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [toasts, setToasts] = useState<Toast[]>([]);
 
-  const toast = useCallback((message: string, type: ToastType = 'info') => {
+  const toast = useCallback((message: string, type: ToastType = 'info', action?: ToastAction) => {
     const id = Date.now().toString();
-    setToasts((prev) => [...prev, { id, message, type }]);
+    setToasts((prev) => [...prev, { id, message, type, action }]);
 
     // Auto dismiss after 3 seconds
     setTimeout(() => {
@@ -60,6 +66,18 @@ export const ToastProvider: React.FC<{ children: ReactNode }> = ({ children }) =
                 {t.type === 'info' && <Info className="text-indigo-500" size={20} />}
                 
                 <span className="flex-1 text-sm font-medium text-slate-700">{t.message}</span>
+                
+                {t.action && (
+                  <button
+                    onClick={() => {
+                      t.action?.onClick();
+                      dismiss(t.id);
+                    }}
+                    className="text-xs font-bold text-indigo-600 hover:text-indigo-800 transition-colors uppercase tracking-wide mr-2"
+                  >
+                    {t.action.label}
+                  </button>
+                )}
                 
                 <button 
                   onClick={() => dismiss(t.id)}

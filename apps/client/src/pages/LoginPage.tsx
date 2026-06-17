@@ -21,7 +21,11 @@ export const LoginPage: React.FC = () => {
       // Redirect to dashboard or intended page
       window.location.href = '/';
     } catch (err: any) {
-      setError(err.response?.data?.message || 'Invalid credentials');
+      if (err instanceof Error) {
+        setError(err.message);
+      } else {
+        setError(err.response?.data?.message || 'Invalid credentials');
+      }
     } finally {
       setLoading(false);
     }

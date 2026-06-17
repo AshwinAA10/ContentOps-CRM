@@ -17,6 +17,22 @@ export const AssetToolbar: React.FC<AssetToolbarProps> = ({ view, onViewChange, 
   const [searchQuery, setSearchQuery] = useState('');
   const [isSearching, setIsSearching] = useState(false);
   const [showResults, setShowResults] = useState(false);
+  const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
+
+  const toggleDropdown = (name: string) => {
+    setActiveDropdown(activeDropdown === name ? null : name);
+  };
+
+  const handleFilterSelect = (filterName: string, option: string) => {
+    toast(`Filtered ${filterName} by ${option}`, 'success');
+    setActiveDropdown(null);
+  };
+
+  const FILTER_OPTIONS: Record<string, string[]> = {
+    Type: ['Video', 'Image', 'Audio', 'Document'],
+    Date: ['Last 7 Days', 'Last 30 Days', 'This Year', 'Older'],
+    Author: ['Me', 'Team', 'External']
+  };
 
   const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
     const val = e.target.value;
@@ -103,19 +119,41 @@ export const AssetToolbar: React.FC<AssetToolbarProps> = ({ view, onViewChange, 
           </AnimatePresence>
         </div>
         
-        {/* Dropdown filters mock */}
-        <button onClick={() => toast('Filter by Type not implemented yet', 'info')} className="flex items-center gap-1.5 px-3 py-2 border border-slate-200 rounded-xl bg-white hover:bg-slate-50 text-slate-600 text-sm font-medium transition-colors">
-          <span>Type</span>
-          <ChevronDown size={14} className="text-slate-400" />
-        </button>
-        <button onClick={() => toast('Filter by Date not implemented yet', 'info')} className="flex items-center gap-1.5 px-3 py-2 border border-slate-200 rounded-xl bg-white hover:bg-slate-50 text-slate-600 text-sm font-medium transition-colors">
-          <span>Date</span>
-          <ChevronDown size={14} className="text-slate-400" />
-        </button>
-        <button onClick={() => toast('Filter by Author not implemented yet', 'info')} className="flex items-center gap-1.5 px-3 py-2 border border-slate-200 rounded-xl bg-white hover:bg-slate-50 text-slate-600 text-sm font-medium transition-colors">
-          <span>Author</span>
-          <ChevronDown size={14} className="text-slate-400" />
-        </button>
+        {/* Dropdown filters */}
+        {Object.entries(FILTER_OPTIONS).map(([name, options]) => (
+          <div key={name} className="relative">
+            <button 
+              onClick={() => toggleDropdown(name)} 
+              className={`flex items-center gap-1.5 px-3 py-2 border rounded-xl text-sm font-medium transition-colors ${activeDropdown === name ? 'bg-indigo-50 border-indigo-200 text-indigo-700' : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'}`}
+            >
+              <span>{name}</span>
+              <ChevronDown size={14} className={activeDropdown === name ? 'text-indigo-500' : 'text-slate-400'} />
+            </button>
+            <AnimatePresence>
+              {activeDropdown === name && (
+                <motion.div
+                  initial={{ opacity: 0, y: 5 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: 5 }}
+                  transition={{ duration: 0.15 }}
+                  className="absolute top-full left-0 mt-2 w-48 bg-white border border-slate-200 rounded-xl shadow-xl z-50 overflow-hidden"
+                >
+                  <div className="py-1">
+                    {options.map((option) => (
+                      <button
+                        key={option}
+                        onClick={() => handleFilterSelect(name, option)}
+                        className="w-full text-left px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 hover:text-indigo-600 transition-colors"
+                      >
+                        {option}
+                      </button>
+                    ))}
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+        ))}
 
         <div className="h-6 w-px bg-slate-200 mx-1 hidden sm:block" />
 

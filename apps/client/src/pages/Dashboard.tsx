@@ -10,6 +10,7 @@ import { CampaignHealth } from '../components/dashboard/CampaignHealth';
 import { Upload, Image as ImageIcon } from 'lucide-react';
 import { useToast } from '../components/ui/Toast';
 import { useNavigate } from 'react-router-dom';
+import { Skeleton } from '../components/ui/Skeleton';
 
 export const Dashboard: React.FC = () => {
   const { toast } = useToast();
@@ -28,6 +29,38 @@ export const Dashboard: React.FC = () => {
     hidden: { opacity: 0, y: 20 },
     show: { opacity: 1, y: 0, transition: { type: "spring", stiffness: 300, damping: 24 } }
   };
+
+  const [loading, setLoading] = React.useState(true);
+  
+  React.useEffect(() => {
+    // Simulate initial data fetch
+    const timer = setTimeout(() => setLoading(false), 800);
+    return () => clearTimeout(timer);
+  }, []);
+
+  if (loading) {
+    return (
+      <div className="pb-12 max-w-[1600px] mx-auto space-y-6">
+        <div className="mb-8 flex items-end justify-between">
+          <div className="space-y-2">
+            <Skeleton variant="text" className="h-8 w-64" />
+            <Skeleton variant="text" className="h-4 w-48" />
+          </div>
+          <div className="flex space-x-3">
+            <Skeleton className="h-10 w-32" />
+            <Skeleton className="h-10 w-32" />
+          </div>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
+          {[1, 2, 3, 4].map(i => <Skeleton key={i} className="h-32" />)}
+        </div>
+        <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
+          <Skeleton className="h-[400px] xl:col-span-2" />
+          <Skeleton className="h-[400px]" />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="pb-12 max-w-[1600px] mx-auto">

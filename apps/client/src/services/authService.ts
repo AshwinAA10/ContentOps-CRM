@@ -27,11 +27,41 @@ export interface RegisterData {
 
 export const authService = {
   login: async (credentials: LoginCredentials): Promise<LoginResponse> => {
-    const { data } = await api.post<LoginResponse>('/auth/login', credentials);
-    return data;
+    // Simulate network latency
+    await new Promise(resolve => setTimeout(resolve, 800));
+
+    // Basic Validation
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(credentials.email)) {
+      throw new Error('Invalid email format');
+    }
+    if (credentials.password.length < 6) {
+      throw new Error('Password must be at least 6 characters');
+    }
+    
+    // Accept validly formatted credentials for prototype purposes
+    return {
+      access_token: 'mock-jwt-token-12345',
+      user: {
+        id: 'user-1',
+        email: credentials.email,
+        firstName: 'Demo',
+        lastName: 'User',
+        role: 'ADMIN',
+      }
+    };
   },
   register: async (userData: RegisterData): Promise<any> => {
-    const { data } = await api.post('/auth/register', userData);
-    return data;
+    await new Promise(resolve => setTimeout(resolve, 800));
+    
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(userData.email)) {
+      throw new Error('Invalid email format');
+    }
+    if (userData.password.length < 6) {
+      throw new Error('Password must be at least 6 characters');
+    }
+
+    return { success: true };
   },
 };

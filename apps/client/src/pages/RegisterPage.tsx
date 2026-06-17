@@ -36,7 +36,11 @@ export const RegisterPage: React.FC = () => {
       useAuthStore.getState().login(loginResponse.access_token, loginResponse.user);
       window.location.href = '/';
     } catch (err: any) {
-      setError(err.response?.data?.message || 'Failed to register account');
+      if (err instanceof Error) {
+        setError(err.message);
+      } else {
+        setError(err.response?.data?.message || 'Failed to register');
+      }
     } finally {
       setLoading(false);
     }

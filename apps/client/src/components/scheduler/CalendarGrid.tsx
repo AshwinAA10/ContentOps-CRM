@@ -14,6 +14,7 @@ interface CalendarGridProps {
 
 export const CalendarGrid: React.FC<CalendarGridProps> = ({ schedules, onDateClick, onPostClick, onDropPost }) => {
   const { toast } = useToast();
+  const [view, setView] = React.useState<'month' | 'week'>('month');
   const daysOfWeek = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
   
   // Mock current month (June 2026 based on our prompt setting)
@@ -28,6 +29,8 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({ schedules, onDateCli
     
     return { date, isCurrentMonth, isToday, dayNum: date.getDate(), hasRecommendation };
   });
+
+  const displayedDays = view === 'month' ? daysInMonth : daysInMonth.slice(14, 21);
 
   const handleDragStart = (e: React.DragEvent, scheduleId: string) => {
     e.dataTransfer.setData('scheduleId', scheduleId);
@@ -68,8 +71,18 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({ schedules, onDateCli
           </div>
         </div>
         <div className="flex items-center space-x-2 bg-slate-100 p-1 rounded-xl">
-          <button onClick={() => toast('Month view', 'info')} className="px-4 py-1.5 bg-white text-indigo-600 text-sm font-bold rounded-lg shadow-sm">Month</button>
-          <button onClick={() => toast('Week view coming soon', 'info')} className="px-4 py-1.5 text-slate-500 hover:text-slate-700 text-sm font-semibold rounded-lg transition-colors">Week</button>
+          <button 
+            onClick={() => setView('month')} 
+            className={`px-4 py-1.5 text-sm font-bold rounded-lg transition-colors ${view === 'month' ? 'bg-white text-indigo-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
+          >
+            Month
+          </button>
+          <button 
+            onClick={() => setView('week')} 
+            className={`px-4 py-1.5 text-sm font-bold rounded-lg transition-colors ${view === 'week' ? 'bg-white text-indigo-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
+          >
+            Week
+          </button>
         </div>
       </div>
 
@@ -84,8 +97,8 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({ schedules, onDateCli
         </div>
 
         {/* Grid Cells */}
-        <div className="grid grid-cols-7 flex-1 bg-slate-100 gap-[1px]">
-          {daysInMonth.map((cell, idx) => {
+        <div className={`grid grid-cols-7 flex-1 bg-slate-100 gap-[1px] ${view === 'week' ? 'grid-rows-1 min-h-[400px]' : ''}`}>
+          {displayedDays.map((cell, idx) => {
             // Find schedules for this day
             const daySchedules = schedules.filter(s => {
               const sDate = new Date(s.startTime);

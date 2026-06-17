@@ -6,6 +6,7 @@ import { AnalyticsDemographics } from '../components/analytics/AnalyticsDemograp
 import { TopAssetsList } from '../components/analytics/TopAssetsList';
 import { motion } from 'framer-motion';
 import { useToast } from '../components/ui/Toast';
+import { Skeleton } from '../components/ui/Skeleton';
 
 export const Analytics: React.FC = () => {
   const [summary, setSummary] = useState<any>(null);
@@ -34,8 +35,17 @@ export const Analytics: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="flex flex-col items-center justify-center h-64 space-y-4">
-        <div className="w-8 h-8 border-4 border-indigo-200 border-t-indigo-600 rounded-full animate-spin"></div>
+      <div className="pb-12 min-h-full space-y-6 mt-16">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          {[1, 2, 3, 4].map((i) => (
+            <Skeleton key={i} className="h-[120px]" />
+          ))}
+        </div>
+        <Skeleton className="h-[400px] w-full" />
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <Skeleton className="h-[300px]" />
+          <Skeleton className="h-[300px]" />
+        </div>
       </div>
     );
   }

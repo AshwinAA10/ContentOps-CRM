@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { campaignService, type Campaign } from '../services/campaignService';
 import { CampaignBoard } from '../components/campaigns/CampaignBoard';
 import { CampaignTimeline } from '../components/campaigns/CampaignTimeline';
+import { CampaignListView } from '../components/campaigns/CampaignListView';
 import { CreateCampaignModal } from '../components/campaigns/CreateCampaignModal';
 import { Button } from '../components/ui/Button';
 import { LayoutGrid, GanttChartSquare, List, Target, TrendingUp, CircleDollarSign } from 'lucide-react';
@@ -178,13 +179,9 @@ export const Campaigns: React.FC = () => {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
                 transition={{ duration: 0.2 }}
-                className="h-full flex items-center justify-center bg-white rounded-2xl border border-premium-border"
+                className="h-full p-1"
               >
-                <div className="text-center">
-                  <List size={48} className="mx-auto text-slate-300 mb-4" />
-                  <h3 className="text-lg font-bold text-slate-900">List View Coming Soon</h3>
-                  <p className="text-slate-500 mt-1">We're putting the finishing touches on the dense table view.</p>
-                </div>
+                <CampaignListView campaigns={campaigns} />
               </motion.div>
             )}
           </AnimatePresence>

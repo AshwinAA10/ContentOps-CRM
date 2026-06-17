@@ -4,6 +4,7 @@ import { Sparkles, Image as ImageIcon, Calendar as CalendarIcon, Clock, Monitor,
 import { Card } from '../ui/Card';
 import { Button } from '../ui/Button';
 import { useDataStore } from '../../store/dataStore';
+import { useSearchParams } from 'react-router-dom';
 
 interface ComposerPaneProps {
   selectedDate: Date | null;
@@ -27,7 +28,18 @@ export const ComposerPane: React.FC<ComposerPaneProps> = ({ selectedDate, onClea
   const [aiDecision, setAiDecision] = useState<any>(null);
 
   // Queue State
-  const [activeTab, setActiveTab] = useState<'queue' | 'history'>('queue');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const urlTab = (searchParams.get('tab') as 'queue' | 'history') || 'queue';
+  const [activeTab, setActiveTab] = useState<'queue' | 'history'>(urlTab);
+
+  const handleTabChange = (tab: 'queue' | 'history') => {
+    setActiveTab(tab);
+    setSearchParams(prev => {
+      prev.set('tab', tab);
+      return prev;
+    });
+  };
+
   const [queueItems, setQueueItems] = useState([
     { id: '1', platform: 'linkedin', text: 'Excited to announce our latest feature rollout! 🚀', time: 'Today, 2:00 PM', isSmart: true },
     { id: '2', platform: 'twitter', text: 'Thread: 5 ways to optimize your CRM workflow 🧵', time: 'Today, 4:30 PM', isSmart: false },
@@ -78,13 +90,13 @@ export const ComposerPane: React.FC<ComposerPaneProps> = ({ selectedDate, onClea
           
           <div className="flex bg-slate-100 p-1 rounded-lg self-start">
             <button 
-              onClick={() => setActiveTab('queue')} 
+              onClick={() => handleTabChange('queue')} 
               className={`flex items-center px-3 py-1.5 text-xs font-semibold rounded-md transition-all ${activeTab === 'queue' ? 'bg-white text-indigo-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
             >
               <ListOrdered size={14} className="mr-1.5" /> Queue
             </button>
             <button 
-              onClick={() => setActiveTab('history')} 
+              onClick={() => handleTabChange('history')} 
               className={`flex items-center px-3 py-1.5 text-xs font-semibold rounded-md transition-all ${activeTab === 'history' ? 'bg-white text-indigo-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
             >
               <History size={14} className="mr-1.5" /> History

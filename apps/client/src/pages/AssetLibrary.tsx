@@ -11,11 +11,27 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { UploadCloud, Plus } from 'lucide-react';
 import { Button } from '../components/ui/Button';
 import { useToast } from '../components/ui/Toast';
+import { Skeleton } from '../components/ui/Skeleton';
+import { useSearchParams } from 'react-router-dom';
 
 export const AssetLibrary: React.FC = () => {
+  const [searchParams, setSearchParams] = useSearchParams();
   const [assets, setAssets] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-  const [view, setView] = useState<ViewType>('grid');
+  
+  // Read view from URL, default to 'grid'
+  const urlView = (searchParams.get('view') as ViewType) || 'grid';
+  const [view, setView] = useState<ViewType>(urlView);
+
+  // Sync view to URL when it changes
+  const handleViewChange = (newView: ViewType) => {
+    setView(newView);
+    setSearchParams(prev => {
+      prev.set('view', newView);
+      return prev;
+    });
+  };
+
   const [isWizardOpen, setIsWizardOpen] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
@@ -24,10 +40,12 @@ export const AssetLibrary: React.FC = () => {
   const { toast } = useToast();
 
   useEffect(() => {
-    const searchParams = new URLSearchParams(window.location.search);
     if (searchParams.get('upload') === 'true') {
       setIsWizardOpen(true);
-      window.history.replaceState({}, '', '/assets');
+      setSearchParams(prev => {
+        prev.delete('upload');
+        return prev;
+      }, { replace: true });
     }
 
     const fetchAssets = async () => {
@@ -108,7 +126,7 @@ export const AssetLibrary: React.FC = () => {
 
           <AssetToolbar 
             view={view} 
-            onViewChange={setView} 
+            onViewChange={handleViewChange} 
             onUploadClick={() => setIsWizardOpen(true)} 
           />
         </div>
@@ -116,8 +134,18 @@ export const AssetLibrary: React.FC = () => {
         {/* Scrollable Asset Area */}
         <div className="flex-1 overflow-y-auto custom-scrollbar p-6 pt-0">
           {loading ? (
-            <div className="flex flex-col items-center justify-center h-full space-y-4">
-              <div className="w-8 h-8 border-4 border-indigo-200 border-t-indigo-600 rounded-full animate-spin"></div>
+            <div className={`grid gap-6 ${view === 'grid' ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5' : 'grid-cols-1'}`}>
+              {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
+                <div key={i} className="flex flex-col space-y-3">
+                  <Skeleton className={view === 'list' ? 'h-16 w-full' : 'aspect-square w-full'} />
+                  {view !== 'list' && (
+                    <div className="space-y-2">
+                      <Skeleton variant="text" className="w-3/4" />
+                      <Skeleton variant="text" className="w-1/2" />
+                    </div>
+                  )}
+                </div>
+              ))}
             </div>
           ) : (
             <AnimatePresence mode="wait">

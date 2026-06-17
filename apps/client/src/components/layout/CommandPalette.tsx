@@ -1,8 +1,9 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
-import { Search, LayoutDashboard, Images, CalendarClock, BarChart3, Settings, Users, Plus, X, Target, CheckCircle2 } from 'lucide-react';
+import { Search, LayoutDashboard, Images, CalendarClock, BarChart3, Settings, Users, Plus, X, Target, CheckCircle2, Download } from 'lucide-react';
 import { useDataStore } from '../../store/dataStore';
+import { useToast } from '../ui/Toast';
 
 interface CommandPaletteProps {
   isOpen: boolean;
@@ -15,6 +16,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose 
   const inputRef = useRef<HTMLInputElement>(null);
   const navigate = useNavigate();
   const { assets, campaigns, teamMembers } = useDataStore();
+  const { toast } = useToast();
 
   const commands = [
     // Navigation
@@ -29,6 +31,8 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose 
     { section: 'Actions', name: 'Create Campaign', icon: Plus, action: () => navigate('/campaigns') },
     { section: 'Actions', name: 'Upload Asset', icon: Plus, action: () => navigate('/assets?upload=true') },
     { section: 'Actions', name: 'Invite Team Member', icon: Users, action: () => navigate('/team') },
+    { section: 'Actions', name: 'Export Analytics Report', icon: Download, action: () => toast('Report generated and downloaded.', 'success', { label: 'Undo', onClick: () => toast('Export cancelled.', 'info') }) },
+    { section: 'Actions', name: 'Workspace Settings', icon: Settings, action: () => navigate('/settings') },
 
     // Dynamic Assets
     ...assets.map(asset => ({

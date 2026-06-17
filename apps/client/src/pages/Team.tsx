@@ -1,30 +1,52 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Users, Mail, UserPlus } from 'lucide-react';
 import { useDataStore } from '../store/dataStore';
 
 import { useToast } from '../components/ui/Toast';
+import { InviteMemberModal } from '../components/team/InviteMemberModal';
+import { EditRoleModal } from '../components/team/EditRoleModal';
 
 export const Team: React.FC = () => {
   const { teamMembers, addTeamMember, removeTeamMember, updateTeamMemberRole } = useDataStore();
   const { toast } = useToast();
+  
+  const [isInviteModalOpen, setIsInviteModalOpen] = useState(false);
+  
+  const [editRoleModalState, setEditRoleModalState] = useState<{isOpen: boolean, memberId: string, memberName: string, currentRole: string}>({
+    isOpen: false,
+    memberId: '',
+    memberName: '',
+    currentRole: ''
+  });
 
   const handleInvite = () => {
-    const names = ['Emma', 'Frank', 'Grace', 'Henry'];
-    const roles = ['Editor', 'Creator', 'Viewer'];
-    const newMember = {
-      id: `user-${Date.now()}`,
-      name: names[Math.floor(Math.random() * names.length)],
-      role: roles[Math.floor(Math.random() * roles.length)],
-    };
-    addTeamMember(newMember);
-    toast(`Invited ${newMember.name} as ${newMember.role}`, 'success');
+    setIsInviteModalOpen(true);
   };
 
-  const handleEditRole = (id: string, currentRole: string) => {
-    const roles = ['Admin', 'Editor', 'Creator', 'Manager'];
-    const nextRole = roles[(roles.indexOf(currentRole) + 1) % roles.length];
-    updateTeamMemberRole(id, nextRole);
-    toast(`Updated role to ${nextRole}`, 'success');
+  const submitInvite = (data: { name: string; email: string; role: string }) => {
+    const newMember = {
+      id: `user-${Date.now()}`,
+      name: data.name,
+      role: data.role,
+    };
+    addTeamMember(newMember);
+    setIsInviteModalOpen(false);
+    toast(`Invited ${newMember.name} as ${newMember.role} (${data.email})`, 'success');
+  };
+
+  const handleEditRole = (id: string, name: string, currentRole: string) => {
+    setEditRoleModalState({
+      isOpen: true,
+      memberId: id,
+      memberName: name,
+      currentRole: currentRole
+    });
+  };
+
+  const submitEditRole = (newRole: string) => {
+    updateTeamMemberRole(editRoleModalState.memberId, newRole);
+    setEditRoleModalState({ ...editRoleModalState, isOpen: false });
+    toast(`Updated ${editRoleModalState.memberName}'s role to ${newRole}`, 'success');
   };
 
   const handleRemove = (id: string, name: string) => {
@@ -63,7 +85,7 @@ export const Team: React.FC = () => {
                 {member.name.toLowerCase()}@example.com
               </div>
               <div className="flex space-x-2">
-                <button onClick={() => handleEditRole(member.id, member.role)} className="flex-1 py-1.5 text-sm font-medium text-slate-600 bg-white border border-premium-border rounded-lg hover:bg-slate-50">
+                <button onClick={() => handleEditRole(member.id, member.name, member.role)} className="flex-1 py-1.5 text-sm font-medium text-slate-600 bg-white border border-premium-border rounded-lg hover:bg-slate-50">
                   Edit Role
                 </button>
                 <button onClick={() => handleRemove(member.id, member.name)} className="flex-1 py-1.5 text-sm font-medium text-rose-600 bg-rose-50 rounded-lg hover:bg-rose-100">
@@ -74,6 +96,20 @@ export const Team: React.FC = () => {
           ))}
         </div>
       </div>
+
+      <InviteMemberModal 
+        isOpen={isInviteModalOpen}
+        onClose={() => setIsInviteModalOpen(false)}
+        onSubmit={submitInvite}
+      />
+      
+      <EditRoleModal
+        isOpen={editRoleModalState.isOpen}
+        onClose={() => setEditRoleModalState({ ...editRoleModalState, isOpen: false })}
+        onSubmit={submitEditRole}
+        currentRole={editRoleModalState.currentRole}
+        memberName={editRoleModalState.memberName}
+      />
     </div>
   );
 };
